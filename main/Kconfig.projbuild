@@ -1,0 +1,10 @@
+menu "棱镜万花"
+
+    config PRISMFISH_AP_PASSWORD
+        string "Local Wi-Fi hotspot password (8-63 bytes)"
+        default "prismfish"
+        help
+            Use a unique password for private builds. The local web interface
+            grants control to connected clients. Keep sdkconfig out of Git.
+
+endmenu

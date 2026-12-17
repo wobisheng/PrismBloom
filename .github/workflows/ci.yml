@@ -1,0 +1,43 @@
+name: 棱镜万花构建与测试
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          for file in main/web/*.js; do node --check "$file"; done
+          npx --yes prettier@3.6.2 --check main/web
+
+  firmware-and-relay:
+    runs-on: ubuntu-latest
+    container: espressif/idf:v5.5.6
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile with a disposable CI key
+        run: |
+          . "$IDF_PATH/export.sh"
+          mkdir -p signing
+          python -m espsecure generate_signing_key --version 2 signing/prismfish-ota.pem
+          idf.py set-target esp32c6
+          idf.py build
+      - name: Check packaged relay against the device assets and test OTA uploads
+        run: |
+          . "$IDF_PATH/export.sh"
+          python -m venv .venv
+          .venv/bin/python -m pip install -r server/requirements.txt
+          .venv/bin/python tools/package_server.py dist/relay.zip
+          .venv/bin/python -m zipfile -e dist/relay.zip dist/relay
+          PRISMFISH_SERVER=dist/relay PRISMFISH_OTA=build/neon_aquarium.bin \
+            .venv/bin/python -m unittest discover -s tests -v

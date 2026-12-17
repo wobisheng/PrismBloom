@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f4f4f5" />
+    <title>棱镜万花</title>
+    <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/theme.css" />
+    <script src="/app.js" defer></script>
+    <script src="/landscapes.js" defer></script>
+    <script src="/studio.js" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <button id="connection" class="connection" type="button" title="点击重新连接">
+        <span></span>
+        <i>连接中</i>
+      </button>
+    </header>
+    <main>
+      <section class="panel scene-panel" aria-labelledby="water-title">
+        <div class="panel-heading">
+          <div><h2 id="water-title">场景遥控</h2></div>
+        </div>
+        <div id="scene-controls" class="selects scene-controls" hidden>
+          <label>
+            场景
+            <select id="scene" disabled>
+              <option value="0">鱼缸</option>
+              <option value="1">天空</option>
+              <option id="grass-scene" value="2" hidden>草原风车</option>
+              <option id="city-scene" value="3" hidden>落日城市</option>
+              <option id="lantern-scene" value="4" hidden>孔明灯</option>
+              <option id="fireworks-scene" value="6" hidden disabled>烟花</option>
+              <option data-landscape value="7" hidden disabled>极光雪山</option>
+              <option data-landscape value="8" hidden disabled>深海水母</option>
+              <option data-landscape value="9" hidden disabled>夜行列车</option>
+              <option data-landscape value="10" hidden disabled>海岸灯塔</option>
+              <option data-landscape value="11" hidden disabled>秋叶庭院</option>
+              <option data-landscape value="12" hidden disabled>环星航行</option>
+              <option id="community-scene" value="13" hidden disabled>实时鱼缸</option>
+              <option id="custom-scene" value="5" hidden disabled>自定义</option>
+            </select>
+          </label>
+        </div>
+        <details id="scene-parameters" class="scene-parameters" open>
+          <summary id="scene-parameters-title">场景参数</summary>
+          <div class="scene-parameter-body">
+            <div id="scene-appearance" class="selects" hidden>
+              <label id="sky-control" hidden>
+                天空时段
+                <select id="sky" disabled>
+                  <option value="0">朝阳</option>
+                  <option id="sky-day" value="3" hidden>白天</option>
+                  <option value="1">日落</option>
+                  <option value="2">夜晚 · 星星</option>
+                  <option id="sky-rain" value="4" hidden disabled>雨天</option>
+                </select>
+              </label>
+              <label id="grass-control" hidden>
+                草原时段
+                <select id="grass" disabled>
+                  <option value="3">白天</option>
+                  <option id="grass-dawn" value="0" hidden disabled>朝阳</option>
+                  <option value="1">落日</option>
+                  <option value="2">夜晚</option>
+                  <option id="grass-rain" value="4" hidden disabled>雨天</option>
+                </select>
+              </label>
+              <label id="city-control" hidden>
+                城市光线
+                <select id="city" disabled>
+                  <option value="0">落日</option>
+                  <option value="1">雾霾</option>
+                  <option value="2">晴天</option>
+                  <option value="3">朝阳</option>
+                  <option id="city-night" value="5" hidden disabled>夜晚</option>
+                  <option id="city-rain" value="4" hidden disabled>雨天</option>
+                </select>
+              </label>
+              <label id="landscape-time-control" hidden>
+                时段
+                <select id="landscape-time" disabled>
+                  <option value="0">夜晚</option>
+                  <option id="landscape-dawn" value="12" hidden disabled>朝阳</option>
+                  <option value="4">白天</option>
+                  <option id="landscape-sunset" value="8" hidden disabled>日落</option>
+                </select>
+              </label>
+              <label class="check" id="cloud-control" hidden>
+                <input id="clouds" type="checkbox" checked disabled />
+                显示内置云朵
+              </label>
+              <label
+                class="check"
+                id="day-cycle-control"
+                title="约 60 秒循环，从夜晚经过朝阳、白天和日落回到夜晚"
+                hidden
+              >
+                <input id="day-cycle" type="checkbox" disabled />
+                一日渐变
+              </label>
+              <label class="check" id="mountain-control" hidden>
+                <input id="mountains" type="checkbox" checked disabled />
+                显示远山
+              </label>
+            </div>
+            <div id="custom-controls" class="play-tools" hidden>
+              <label>
+                播放作品
+                <select id="custom-pick"></select>
+              </label>
+              <div id="custom-animation-settings"></div>
+            </div>
+            <div id="community-controls" hidden>
+              <div id="community-options" hidden>
+                <label class="slider">
+                  <span>
+                    屏幕鱼数
+                    <output id="community-visible-value">12</output>
+                  </span>
+                  <input id="community-visible" type="range" min="0" max="50" value="12" disabled />
+                </label>
+                <label class="slider">
+                  <span>
+                    每轮在线同步数量
+                    <output id="community-fetch-value">50</output>
+                  </span>
+                  <input id="community-fetch" type="range" min="1" max="50" value="50" disabled />
+                </label>
+                <label>
+                  水草
+                  <select id="community-plants" disabled>
+                    <option value="0">松石绿</option>
+                    <option value="1">兰花紫</option>
+                    <option value="2">电光蓝</option>
+                    <option value="3">关闭</option>
+                    <option value="4">已有自绘水草</option>
+                  </select>
+                </label>
+                <p class="hint">使用实时鱼缸时，每 15 分钟刷新一次鱼图。</p>
+              </div>
+              <div id="community-status" class="hint" role="status">正在等待同步</div>
+              <a
+                class="hint"
+                href="https://drawafish.com/tank.html?capacity=50"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                鱼图来自 Draw a Fish 公共鱼缸
+              </a>
+            </div>
+            <div id="water-controls">
+              <button
+                id="feed-map"
+                class="feed-map"
+                type="button"
+                disabled
+                aria-label="在选中位置投喂，键盘操作会投喂在中央"
+              >
+                <b>＋</b>
+                <span>点此投喂</span>
+                <i></i>
+              </button>
+              <div class="quick"><button id="burst" type="button" disabled>气泡喷泉</button></div>
+              <label class="slider">
+                <span>
+                  鱼群数量
+                  <output id="fish-value">12</output>
+                </span>
+                <input id="fish" type="range" min="0" max="18" value="12" disabled />
+              </label>
+              <label class="slider">
+                <span>
+                  气泡密度
+                  <output id="bubbles-value">65%</output>
+                </span>
+                <input id="bubbles" type="range" min="0" max="100" value="65" disabled />
+              </label>
+              <div class="selects">
+                <label>
+                  水流
+                  <select id="current" disabled>
+                    <option value="0">静谧</option>
+                    <option value="1" selected>自然</option>
+                    <option value="2">左流</option>
+                    <option value="3">右流</option>
+                  </select>
+                </label>
+                <label>
+                  水草
+                  <select id="plants" disabled>
+                    <option value="0">松石绿</option>
+                    <option value="1">兰花紫</option>
+                    <option value="2">电光蓝</option>
+                    <option value="3">关闭</option>
+                    <option value="4">自绘水草</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div id="play-water" class="play-tools" hidden>
+              <button id="toy-map" class="feed-map play-map" type="button" disabled>点这里放漂浮玩具</button>
+            </div>
+            <div id="play-sky" class="play-tools" hidden>
+              <label>
+                选一只鸟跟飞
+                <select id="route-bird">
+                  <option value="0">鸟 1</option>
+                  <option value="1">鸟 2</option>
+                  <option value="2">鸟 3</option>
+                  <option value="3">鸟 4</option>
+                  <option value="4">鸟 5</option>
+                </select>
+              </label>
+              <canvas
+                id="route-map"
+                width="240"
+                height="180"
+                aria-label="在这个区域画鸟儿的飞行路线"
+              ></canvas>
+              <button id="route-send" type="button" disabled>沿路线飞</button>
+              <button id="meteor-button" type="button" hidden disabled>放一颗流星</button>
+            </div>
+            <div id="play-grass" class="play-tools" hidden>
+              <button id="gust-button" type="button" aria-pressed="false" disabled>按住起风，放起风筝</button>
+              <button id="firefly-button" type="button" hidden disabled>惊起萤火虫</button>
+            </div>
+            <div id="play-city" class="play-tools" hidden>
+              <div class="selects">
+                <button id="red-light" type="button" disabled>红灯 · 等候</button>
+                <button id="green-light" type="button" disabled>绿灯 · 放行</button>
+              </div>
+              <button id="paint-sign" type="button" disabled>编辑楼顶招牌</button>
+            </div>
+            <div id="play-lanterns" class="play-tools" hidden>
+              <label>
+                灯的颜色
+                <select id="lantern-color">
+                  <option value="11">暖金</option>
+                  <option value="12">红色</option>
+                  <option value="13">粉色</option>
+                </select>
+              </label>
+              <button id="lantern-map" class="feed-map play-map" type="button" disabled>
+                点这里放一盏灯
+              </button>
+            </div>
+            <div id="play-fireworks" class="play-tools" hidden>
+              <button
+                id="fireworks-map"
+                class="feed-map play-map fireworks-map"
+                type="button"
+                disabled
+                aria-label="点击天空目标发射烟花，键盘操作会选择中央"
+              >
+                <span>点选绽放位置</span>
+              </button>
+              <div class="selects">
+                <label>
+                  烟花种类
+                  <select id="fireworks-kind" disabled>
+                    <option value="0">混合</option>
+                    <option value="1">菊花</option>
+                    <option value="2">光环</option>
+                    <option value="3">垂柳</option>
+                    <option value="4">双环牡丹</option>
+                    <option value="5">爱心</option>
+                    <option id="fireworks-prism-kind" value="6" hidden disabled>棱镜烟花</option>
+                  </select>
+                </label>
+                <label>
+                  烟花颜色
+                  <select id="fireworks-palette" disabled>
+                    <option value="0">多色轮换</option>
+                    <option value="1">暖金</option>
+                    <option value="2">玫红</option>
+                    <option value="3">冰蓝</option>
+                    <option value="4">薄荷绿</option>
+                    <option value="5">浅紫</option>
+                    <option value="6">自选颜色</option>
+                    <option id="fireworks-prism-color" value="7" hidden disabled>同朵多彩</option>
+                  </select>
+                </label>
+              </div>
+              <label id="fireworks-color-control" class="color" hidden>
+                自选颜色
+                <input id="fireworks-color" type="color" value="#ffa453" disabled />
+              </label>
+              <label class="slider">
+                <span>
+                  每轮自动发射
+                  <output id="fireworks-count-value">2 枚</output>
+                </span>
+                <input id="fireworks-count" type="range" min="1" max="5" value="2" disabled />
+              </label>
+              <label class="slider">
+                <span>
+                  绽放大小
+                  <output id="fireworks-size-value">3 / 5</output>
+                </span>
+                <input id="fireworks-size" type="range" min="1" max="5" value="3" disabled />
+              </label>
+              <label class="slider">
+                <span>
+                  自动发射间隔
+                  <output id="fireworks-interval-value">4 秒</output>
+                </span>
+                <input id="fireworks-interval" type="range" min="0" max="15" value="4" disabled />
+              </label>
+            </div>
+            <fieldset id="play-landscapes" class="landscape-panel" hidden disabled>
+              <button id="landscape-map" class="feed-map play-map landscape-map" type="button"></button>
+              <div class="selects">
+                <button type="button" id="landscape-primary"></button>
+                <button type="button" id="landscape-secondary" hidden></button>
+              </div>
+              <p id="landscape-status" class="hint" role="status" hidden></p>
+              <div id="landscape-options" class="landscape-options"></div>
+            </fieldset>
+            <p id="scene-asset-status" class="hint" role="status" hidden></p>
+            <section
+              id="scene-pixel-editor"
+              class="editor scene-editor"
+              aria-labelledby="editor-title"
+              hidden
+            >
+              <header class="panel-heading">
+                <div>
+                  <h2 id="editor-title">自绘贴图</h2>
+                  <p id="editor-guide">24 × 16 像素</p>
+                </div>
+                <label class="sprite-object">
+                  绘制物品
+                  <select id="sprite-object" disabled></select>
+                </label>
+              </header>
+              <div class="toolbar">
+                <div class="segment">
+                  <button id="pen" type="button" aria-pressed="true">铅笔</button>
+                  <button id="eraser" type="button" aria-pressed="false">橡皮</button>
+                </div>
+                <label class="check">
+                  <input id="symmetry" type="checkbox" />
+                  <span id="symmetry-label">上下对称</span>
+                </label>
+                <button id="undo" type="button" disabled>撤销</button>
+              </div>
+              <div class="canvas-wrap">
+                <canvas id="editor" width="480" height="320" aria-label="像素鱼编辑画布，拖动绘画"></canvas>
+              </div>
+              <div class="palette-row">
+                <div id="palette" class="palette" aria-label="像素颜色"></div>
+                <label class="color">
+                  改色
+                  <input id="color" type="color" aria-label="修改当前颜色" />
+                </label>
+              </div>
+              <div class="editor-footer">
+                <button id="png-import" type="button">导入 PNG</button>
+                <input id="png-file" type="file" accept=".png,image/png" hidden />
+                <button id="sample" type="button">示例鱼</button>
+                <button id="clear" type="button">清空画布</button>
+                <button id="upload" class="primary" type="button" disabled>保存贴图</button>
+              </div>
+              <p class="hint" id="draft">空槽位</p>
+            </section>
+            <button id="save-settings" class="full settings-save" type="button" disabled>保存设置</button>
+          </div>
+        </details>
+      </section>
+      <div class="controls">
+        <section class="panel optics" aria-labelledby="optics-title">
+          <div class="panel-heading">
+            <div>
+              <h2 id="optics-title">棱镜校准</h2>
+              <p>按实际反射方向微调</p>
+            </div>
+          </div>
+          <div class="checks">
+            <label class="check">
+              <input id="rotate" type="checkbox" checked disabled />
+              倒置 180°
+            </label>
+            <label class="check">
+              <input id="mirror" type="checkbox" checked disabled />
+              左右镜像
+            </label>
+          </div>
+          <label class="slider">
+            <span>
+              屏幕亮度
+              <output id="brightness-value">60%</output>
+            </span>
+            <input id="brightness" type="range" min="5" max="100" value="60" disabled />
+          </label>
+          <div id="display-offset-control" hidden>
+            <label class="slider">
+              <span>
+                画面上下偏移
+                <output id="display-offset-value">上移 26 像素</output>
+              </span>
+              <input id="display-offset" type="range" min="-60" max="60" step="1" value="26" disabled />
+            </label>
+            <div class="selects">
+              <label>
+                精确偏移（像素）
+                <input
+                  id="display-offset-number"
+                  type="number"
+                  min="-60"
+                  max="60"
+                  step="1"
+                  value="26"
+                  disabled
+                />
+              </label>
+              <button id="save-display-offset" type="button" disabled>保存偏移</button>
+            </div>
+            <p class="hint">正值向上，负值向下。</p>
+          </div>
+          <button id="calibrate" class="full" type="button" disabled>显示方向标记 · 5 秒</button>
+        </section>
+        <details id="network" class="panel network" hidden>
+          <summary>联网与远程控制</summary>
+          <p id="network-status" role="status"></p>
+          <form id="network-form">
+            <label>
+              路由器 Wi-Fi（2.4 GHz）
+              <input id="wifi-ssid" type="text" maxlength="32" autocomplete="off" />
+            </label>
+            <label>
+              Wi-Fi 密码
+              <input id="wifi-password" type="password" maxlength="64" autocomplete="new-password" />
+            </label>
+            <label>
+              TCP 服务器地址和端口
+              <input
+                id="relay-url"
+                type="text"
+                maxlength="191"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="192.0.2.1:8765"
+              />
+            </label>
+            <label>
+              设备密钥
+              <input id="relay-token" type="password" maxlength="64" autocomplete="new-password" />
+            </label>
+            <div class="network-actions">
+              <button type="submit" class="primary">保存联网设置</button>
+            </div>
+          </form>
+        </details>
+        <details id="ota-panel" class="panel network ota" hidden>
+          <summary>远程固件升级</summary>
+          <p id="ota-status" role="status"></p>
+          <p id="ota-error" role="alert" hidden></p>
+          <progress id="ota-progress" aria-label="固件写入进度" value="0" max="100" hidden></progress>
+          <form id="ota-form">
+            <label>
+              已签名的应用固件
+              <input id="ota-file" type="file" accept=".bin" required disabled />
+            </label>
+            <button id="ota-submit" type="submit" class="primary" disabled>上传并升级</button>
+          </form>
+        </details>
+      </div>
+      <section id="studio" class="panel studio" aria-labelledby="studio-title" hidden>
+        <header class="panel-heading">
+          <div>
+            <h2 id="studio-title">TF 卡工作室</h2>
+            <p id="studio-storage" role="status">正在读取</p>
+          </div>
+          <button type="button" id="studio-refresh">刷新素材</button>
+        </header>
+        <nav class="studio-tabs segment" aria-label="工作室">
+          <button type="button" data-studio-tab="draw" aria-pressed="true">整屏动画</button>
+          <button type="button" data-studio-tab="library" aria-pressed="false">素材库</button>
+          <button type="button" data-studio-tab="show" aria-pressed="false">节目单</button>
+          <button type="button" data-studio-tab="backup" aria-pressed="false">备份</button>
+        </nav>
+        <progress id="studio-progress" aria-label="TF 卡传输进度" hidden></progress>
+        <p id="studio-status" class="hint" role="status"></p>
+        <fieldset id="studio-controls" disabled>
+          <div id="studio-draw-home" data-studio-panel="draw">
+            <fieldset id="studio-animation-tools">
+              <div class="studio-layout">
+                <div class="studio-art">
+                  <canvas id="studio-canvas" width="60" height="60" aria-label="逐帧像素画布"></canvas>
+                  <div id="studio-palette" class="palette" aria-label="动画色板"></div>
+                  <div class="studio-row">
+                    <label>
+                      改色
+                      <input id="studio-color" type="color" />
+                    </label>
+                    <label class="check">
+                      <input id="studio-onion" type="checkbox" checked />
+                      显示前一帧轮廓
+                    </label>
+                  </div>
+                </div>
+                <div class="studio-fields">
+                  <label>
+                    作品名称
+                    <input id="studio-name" type="text" maxlength="31" placeholder="例如 星光列车" />
+                  </label>
+                  <div class="studio-row">
+                    <label>
+                      总帧数
+                      <input id="studio-count" type="number" min="1" max="60" value="1" />
+                    </label>
+                    <label>
+                      每秒帧数
+                      <input id="studio-fps" type="number" min="1" max="12" value="6" />
+                    </label>
+                  </div>
+                  <label>
+                    编辑帧
+                    <select id="studio-frame"></select>
+                  </label>
+                  <div class="studio-row">
+                    <button type="button" id="studio-prev">上一帧</button>
+                    <button type="button" id="studio-next">下一帧</button>
+                    <button type="button" id="studio-copy">复制上一帧</button>
+                  </div>
+                  <div class="studio-row">
+                    <button type="button" id="studio-erase" aria-pressed="false">橡皮</button>
+                    <button type="button" id="studio-undo">撤销</button>
+                    <button type="button" id="studio-clear">清空本帧</button>
+                    <button type="button" id="studio-preview" aria-pressed="false">循环预览</button>
+                  </div>
+                  <div class="studio-row">
+                    <button type="button" id="studio-import">导入多帧 PNG</button>
+                    <input type="file" id="studio-png" accept=".png,image/png" multiple hidden />
+                    <button type="button" id="studio-new">新建</button>
+                    <button type="button" id="studio-example">载入烟花示例</button>
+                  </div>
+                  <div class="studio-row">
+                    <button type="button" id="studio-save" class="primary">保存到 TF 卡</button>
+                    <button type="button" id="studio-save-as">另存为新作品</button>
+                    <button type="button" id="studio-cast">保存并展示</button>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div data-studio-panel="library" hidden>
+            <div class="studio-row">
+              <label>
+                作品
+                <select id="library-items"></select>
+              </label>
+              <label>
+                应用位置
+                <select id="library-target"></select>
+              </label>
+              <button type="button" id="library-apply" class="primary">应用</button>
+              <button type="button" id="library-edit">编辑</button>
+              <button type="button" id="library-remove">删除作品</button>
+              <button type="button" id="library-clear">取消应用</button>
+            </div>
+            <div class="studio-row">
+              <button type="button" id="library-capture">将上方 24 × 16 画稿存为素材</button>
+              <label>
+                主题名称
+                <input id="theme-name" type="text" maxlength="31" placeholder="例如 雨夜商店街" />
+              </label>
+              <button type="button" id="theme-save">保存当前主题</button>
+            </div>
+          </div>
+          <div data-studio-panel="show" hidden>
+            <div class="studio-row">
+              <label>
+                节目名称
+                <input id="show-name" type="text" maxlength="31" placeholder="例如 雨夜展演" />
+              </label>
+              <label>
+                每日开演时间
+                <input id="show-time" type="time" />
+              </label>
+              <label>
+                已保存节目
+                <select id="show-items"></select>
+              </label>
+              <button type="button" id="show-load">载入编辑</button>
+            </div>
+            <p class="hint">时间留空时循环播放。每日节目在时钟同步后按此浏览器的当地时间开演。</p>
+            <ol id="show-steps" class="studio-steps"></ol>
+            <div class="studio-row">
+              <button type="button" id="show-add">将当前场景加入节目</button>
+              <button type="button" id="show-new">新节目单</button>
+              <button type="button" id="show-save">保存节目</button>
+              <button type="button" id="show-play" class="primary">启动节目</button>
+              <button type="button" id="show-stop">停止节目</button>
+            </div>
+          </div>
+          <div data-studio-panel="backup" hidden>
+            <div class="studio-row">
+              <button type="button" id="studio-export">导出作品、主题和设置</button>
+              <label>
+                从备份恢复
+                <input type="file" id="studio-backup-file" accept=".prismfish,application/json" />
+              </label>
+            </div>
+            <p class="hint">备份包括节目单和贴图，Wi-Fi 密码和远程密钥留在设备上。</p>
+          </div>
+        </fieldset>
+      </section>
+    </main>
+    <div id="status" class="toast" role="status" hidden></div>
+  </body>
+</html>
