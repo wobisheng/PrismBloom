@@ -1,4 +1,34 @@
-# PrismBloom · 棱镜万花
+<h1 align="center">PrismBloom · 棱镜万花</h1>
+
+<p align="center">
+  <i>A miniature pixel world blooming through a prism.</i>
+  <br>
+  一方棱镜，万千世界。
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ESP32-C6-E7352C?style=flat-square&logo=espressif">
+  <img src="https://img.shields.io/badge/ESP--IDF-5.5.6-blue?style=flat-square">
+  <img src="https://img.shields.io/badge/Scenes-14-8B5CF6?style=flat-square">
+  <img src="https://img.shields.io/badge/OTA-Supported-22C55E?style=flat-square">
+  <img src="https://img.shields.io/badge/License-MIT-orange?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/images/prism-sunset-birds.png" width="32%" alt="落日飞鸟">
+  <img src="docs/images/prism-aquarium.png" width="32%" alt="赛博鱼缸">
+  <img src="docs/images/prism-city.png" width="32%" alt="落日城市">
+  <br>
+  <img src="docs/images/prism-windmills.png" width="32%" alt="月夜风车">
+  <img src="docs/images/prism-autumn.png" width="32%" alt="秋叶庭院">
+  <img src="docs/images/prism-fireworks.png" width="32%" alt="绚丽烟花">
+</p>
+
+<p align="center">
+  <sub>设备实拍效果</sub>
+</p>
+
+#### 本项目为Vibe Coding辅助开发，在此大力感谢GPT6.2 Sol的支持
 
 PrismBloom uses a small screen and a prism to make pixel art appear to float above your desk. Watch fish swim through waving plants, follow a train into the night, or light up the sky with fireworks. Use your phone to explore 14 scenes and draw your own pixel animations.
 
@@ -50,6 +80,9 @@ PrismBloom uses a small screen and a prism to make pixel art appear to float abo
 ## 3D打印外壳
 
 见目录Outer.stl，选择螺丝为M2内六角螺丝（紫铜最好），长度6mm。
+<p align="left">
+  <img src="docs/images/screw.png" width="30%" alt="底部为四颗M6*6内六角螺丝">
+</p>
 
 ## 开发与发布
 
