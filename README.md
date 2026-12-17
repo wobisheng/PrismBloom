@@ -47,6 +47,10 @@ PrismBloom uses a small screen and a prism to make pixel art appear to float abo
 
 </details>
 
+## 3D打印外壳
+
+见目录Outer.stl，选择螺丝为M2内六角螺丝（紫铜最好），长度6mm。
+
 ## 开发与发布
 
 仓库根目录可直接用 ESP-IDF 打开。先按[构建指南](docs/BUILD.md)准备自己的签名密钥。每次更新网页都应重新编译固件并打包后台。GitHub 仓库保留源码和文档，编译好的镜像和独立后台放到 Releases。
